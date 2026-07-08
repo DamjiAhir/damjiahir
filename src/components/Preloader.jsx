@@ -55,7 +55,7 @@ const Preloader = () => {
                         {[0, 1, 2].map((index) => (
                             <motion.div
                                 key={index}
-                                className="w-4 h-4 rounded-full bg-gradient-to-tr from-violet-500 to-fuchsia-500 shadow-lg shadow-fuchsia-500/20"
+                                className="w-4 h-4 rounded-full bg-gradient-to-tr from-black via-[#00FFFF] to-black shadow-[0_0_8px_#00FFFF]"
                                 animate={{
                                     y: ["0%", "-100%", "0%"],
                                     scale: [1, 0.8, 1],
@@ -92,7 +92,7 @@ const Preloader = () => {
                             initial={{ width: 0 }}
                             animate={{ width: "100%" }}
                             transition={{ duration: 2.5, ease: "easeInOut" }}
-                            className="absolute top-0 left-0 h-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                            className="absolute top-0 left-0 h-full bg-gradient-to-r from-black to-[#00FFFF]"
                         />
                     </div>
 

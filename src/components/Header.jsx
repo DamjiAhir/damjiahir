@@ -16,8 +16,8 @@ export default function Header() {
 
         <Button onClick={() => {
           const link = document.createElement("a");
-          link.href = "/Damji Ahir.pdf";
-          link.download = "Damji Ahir.pdf"; // filename after download
+          link.href = "/Damji_Dangar_Resume.pdf";
+          link.download = "Damji Dangar.pdf"; // filename after download
           link.click();
         }} variant="outline" className='rounded-full'>
           <span>DOWNLOAD CV</span>

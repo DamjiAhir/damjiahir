@@ -9,8 +9,9 @@ import {
   FaNodeJs,
   FaGithub,
   FaDatabase,
+  FaPython,
 } from "react-icons/fa";
-import { SiNextdotjs, SiTailwindcss } from "react-icons/si";
+import { SiNextdotjs, SiTailwindcss, SiMongodb, SiExpo } from "react-icons/si";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -90,7 +91,7 @@ function Resume() {
       {
         institude: "Saurashtra University",
         degree: "B.CA",
-        duration: "2022-Present",
+        duration: "2022-2025",
       },
       {
         institude: "Brahmanand Vidhyalaya",
@@ -118,6 +119,10 @@ function Resume() {
         name: "javascript",
       },
       {
+        icon: <FaPython />,
+        name: "Python",
+      },
+      {
         icon: <FaReact />,
         name: "reactJs",
       },
@@ -136,6 +141,18 @@ function Resume() {
       {
         icon: <FaGithub />,
         name: "github",
+      },
+      {
+        icon: <SiMongodb />,
+        name: "MongoDB",
+      },
+      {
+        icon: <FaDatabase />,
+        name: "SQL",
+      },
+      {
+        icon: <SiExpo />,
+        name: "Expo Go",
       },
     ],
   };
