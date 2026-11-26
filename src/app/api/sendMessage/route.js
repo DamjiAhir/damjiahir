@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { Resend } from "resend";
 import { connectToDatabase } from "@/lib/dbconnection";
 import { messageModel } from "@/models/contact";
@@ -6,47 +7,66 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req) {
   try {
-    // 1. Connect to DB (Make sure your dbconnection file caches this connection!)
-    await connectToDatabase();
+    const body = await req.json();
+    const firstname = body.firstname?.trim() || "";
+    const lastname = body.lastname?.trim() || "";
+    const email = body.email?.trim() || "";
+    const phonenumber = body.phonenumber?.trim() || "";
+    const message = body.message?.trim() || "";
 
-    const { firstname, lastname, email, phonenumber, message } = await req.json();
+    if (!firstname || !lastname || !email || !message) {
+      return Response.json(
+        { message: "Please fill in all required fields." },
+        { status: 400 }
+      );
+    }
 
-    const newMessage = new messageModel({
-      firstname,
-      lastname,
-      email,
-      phonenumber,
-      message,
-    });
-
-    // 2. Prepare the Email Promise (Notice there is NO 'await' here yet)
-    const emailPromise = resend.emails.send({
+    // Send email immediately without waiting on MongoDB cold-start/connection
+    const { error: emailError } = await resend.emails.send({
       from: "Acme <onboarding@resend.dev>", // Tip: Update this to your verified domain later!
       to: process.env.MY_EMAIL,
+      replyTo: email,
       subject: `New Message from ${firstname} ${lastname}`,
-      text: `
-        Name: ${firstname} ${lastname}
-        Email: ${email}
-        Phone Number: ${phonenumber}
-        Message: ${message}
-      `,
+      text: [
+        `Name: ${firstname} ${lastname}`,
+        `Email: ${email}`,
+        `Phone Number: ${phonenumber || "Not provided"}`,
+        `Message: ${message}`,
+      ].join("\n"),
     });
 
-    // 3. Prepare the Database Save Promise
-    const dbSavePromise = newMessage.save();
+    if (emailError) {
+      console.error("Resend Email Error:", emailError);
+      return Response.json(
+        { message: "Unable to send your message right now. Please try again." },
+        { status: 502 }
+      );
+    }
 
-    // 4. Execute BOTH at the exact same time using Promise.all
-    await Promise.all([dbSavePromise, emailPromise]);
+    // Persist the inquiry in MongoDB after the response is returned to the visitor
+    after(async () => {
+      try {
+        await connectToDatabase();
+        await messageModel.create({
+          firstname,
+          lastname,
+          email,
+          phonenumber,
+          message,
+        });
+      } catch (dbError) {
+        console.error("Background DB Save Error:", dbError);
+      }
+    });
 
     return Response.json(
-      { message: "Message saved and sent successfully!" },
+      { message: "Message sent successfully!" },
       { status: 200 }
     );
-
   } catch (error) {
-    console.error("Contact Form Error:", error); // Good practice to log this on the server
+    console.error("Contact Form Error:", error);
     return Response.json(
-      { message: "Can't save and send message", error: error.message },
+      { message: "Unable to send your message right now. Please try again." },
       { status: 500 }
     );
   }

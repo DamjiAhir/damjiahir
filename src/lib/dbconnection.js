@@ -1,19 +1,37 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-if (!MONGODB_URI) {
-  throw new Error("Please define the MONGODB_URI environment variable");
+let cached = globalThis._mongooseCache;
+
+if (!cached) {
+  cached = globalThis._mongooseCache = { conn: null, promise: null };
 }
 
 export async function connectToDatabase() {
-  let isConnected = false;
-  if (isConnected) {
-    return mongoose.connection;
+  const MONGODB_URI = process.env.MONGODB_URI;
+  if (!MONGODB_URI) {
+    throw new Error("Please define the MONGODB_URI environment variable");
   }
+
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
+
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(MONGODB_URI, {
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 5000,
+        maxPoolSize: 10,
+      })
+      .then((mongooseInstance) => mongooseInstance);
+  }
+
   try {
-    const connect = await mongoose.connect(MONGODB_URI);
-    isConnected = connect.connections[0].readyState === 1;
+    cached.conn = await cached.promise;
   } catch (error) {
-    console.log("db connection error", error);
+    cached.promise = null;
+    throw error;
   }
+
+  return cached.conn;
 }

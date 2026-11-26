@@ -38,20 +38,43 @@ const projectsList = [
   },
 ];
 
-const AvadhMockup = () => (
-  <div className="relative w-[180px] h-[400px] xl:w-[189px] xl:h-[420px] bg-slate-900 rounded-[2.5rem] border-8 border-black shadow-2xl overflow-hidden flex items-center justify-center">
-    {/* Dynamic Island / Notch */}
-    <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-full z-20"></div>
-    <video
-      src="https://res.cloudinary.com/on9ik6x5/video/upload/v1783502349/WhatsApp_Video_2026-07-08_at_14.19.37_lly9v8.mp4"
-      autoPlay
-      loop
-      muted
-      playsInline
-      className="w-full h-full object-cover opacity-90"
-    />
-  </div>
-);
+const AVADH_VIDEO_OPTIMIZED_URL =
+  "https://res.cloudinary.com/on9ik6x5/video/upload/q_auto,w_480,ac_none/WhatsApp_Video_2026-11-26_at_18.15.11_myhx6k.mp4";
+const AVADH_VIDEO_FALLBACK_URL =
+  "https://res.cloudinary.com/on9ik6x5/video/upload/WhatsApp_Video_2026-11-26_at_18.15.11_myhx6k.mp4";
+const AVADH_VIDEO_POSTER_URL =
+  "https://res.cloudinary.com/on9ik6x5/video/upload/so_0,w_480,q_auto/WhatsApp_Video_2026-11-26_at_18.15.11_myhx6k.jpg";
+
+const AvadhMockup = () => {
+  const videoRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.play().catch(() => {});
+  }, []);
+
+  return (
+    <div className="relative w-[180px] h-[400px] xl:w-[189px] xl:h-[420px] bg-slate-900 rounded-[2.5rem] border-8 border-black shadow-2xl overflow-hidden flex items-center justify-center">
+      {/* Dynamic Island / Notch */}
+      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-full z-20"></div>
+      <video
+        ref={videoRef}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        poster={AVADH_VIDEO_POSTER_URL}
+        className="w-full h-full object-cover opacity-90"
+      >
+        <source src={AVADH_VIDEO_OPTIMIZED_URL} type="video/mp4" />
+        <source src={AVADH_VIDEO_FALLBACK_URL} type="video/mp4" />
+      </video>
+    </div>
+  );
+};
 
 const DiningRelayMockup = () => {
   const [step, setStep] = React.useState(0);
@@ -343,7 +366,7 @@ const Projects = () => {
                   {/* Optional Google Play Badge for Avadh */}
                   {projects.id === 'avadh' && (
                     <div className="mt-2 flex items-center">
-                      <a 
+                      <a
                         href="https://play.google.com/store/apps/details?id=com.damjiahirsorganization.avadhkitchenandequipments"
                         target="_blank"
                         rel="noopener noreferrer"

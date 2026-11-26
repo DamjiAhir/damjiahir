@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Textarea } from "./ui/textarea";
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaSpinner } from "react-icons/fa";
 import { motion } from "framer-motion";
@@ -30,7 +30,16 @@ export default function ContactForm() {
   });
 
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState("");
+  const [status, setStatus] = useState(null);
+  const statusTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (statusTimeoutRef.current) {
+        clearTimeout(statusTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -42,8 +51,14 @@ export default function ContactForm() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
+    if (statusTimeoutRef.current) {
+      clearTimeout(statusTimeoutRef.current);
+    }
+
     setLoading(true);
-    setSuccess("");
+    setStatus(null);
 
     try {
       const response = await fetch("/api/sendMessage", {
@@ -52,8 +67,13 @@ export default function ContactForm() {
         body: JSON.stringify(formData),
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (response.ok) {
-        setSuccess("Message sent successfully!");
+        setStatus({
+          type: "success",
+          text: "Message sent successfully!",
+        });
         setFormData({
           firstname: "",
           lastname: "",
@@ -62,16 +82,21 @@ export default function ContactForm() {
           message: "",
         });
       } else {
-        setSuccess("Failed to send. Please try again.");
+        setStatus({
+          type: "error",
+          text: data.message || "Failed to send. Please try again.",
+        });
       }
-    } catch (error) {
-      setSuccess("Network error. Please try again later.");
+    } catch {
+      setStatus({
+        type: "error",
+        text: "Network error. Please try again later.",
+      });
     } finally {
       setLoading(false);
 
-      // Clear success message after 5 seconds
-      setTimeout(() => {
-        setSuccess("");
+      statusTimeoutRef.current = setTimeout(() => {
+        setStatus(null);
       }, 5000);
     }
   };
@@ -171,16 +196,18 @@ export default function ContactForm() {
                 </Button>
 
                 {/* Notification Pill */}
-                {success && (
+                {status && (
                   <motion.div
+                    role="status"
+                    aria-live="polite"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className={`px-4 py-2 rounded-md text-sm font-medium ${success.includes("successfully")
+                    className={`px-4 py-2 rounded-md text-sm font-medium ${status.type === "success"
                         ? "bg-green-500/10 text-green-400 border border-green-500/20"
                         : "bg-red-500/10 text-red-400 border border-red-500/20"
                       }`}
                   >
-                    {success}
+                    {status.text}
                   </motion.div>
                 )}
               </div>
